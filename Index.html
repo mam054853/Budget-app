@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#114B4B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>התקציב שלי</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #FAF7F2;
+  --card: #FFFFFF;
+  --border: #ECE6DA;
+  --ink: #1B2A2A;
+  --muted: #8A8275;
+  --primary: #114B4B;
+  --primary-dark: #0B3535;
+  --expense: #D9694F;
+  --income: #2E9E78;
+  --gold: #C9A227;
+}
+
+* { box-sizing: border-box; font-variant-numeric: tabular-nums; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Rubik', -apple-system, 'Segoe UI', Arial, sans-serif;
+  direction: rtl;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font-family: inherit; }
+button { cursor: pointer; border: none; background: none; }
+input { outline: none; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 90px; position: relative; }
+
+.header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; padding: 22px 20px 26px; border-radius: 0 0 28px 28px; }
+.eyebrow { font-size: 10px; letter-spacing: .04em; opacity: .5; margin-bottom: 12px; }
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.greet-small { font-size: 12px; opacity: .7; }
+.greet-big { font-size: 14px; opacity: .9; font-weight: 500; }
+.wallet-icon { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.balance { font-size: 36px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 4px; }
+.header-stats { display: flex; align-items: center; gap: 16px; margin-top: 12px; font-size: 14px; }
+.stat-income { color: #8FE3C2; }
+.stat-expense { color: #F2A98F; }
+.stat-label { opacity: .6; font-size: 12px; }
+
+.content { padding: 0 16px; margin-top: -20px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; }
+.flex { display: flex; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-center { display: flex; align-items: center; }
+.muted { color: var(--muted); }
+.section-title { font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+.section-sub { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+.mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
+
+.hero-card { padding: 18px; margin-top: 0; margin-bottom: 16px; display: flex; align-items: center; gap: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+.ring-wrap { position: relative; width: 124px; height: 124px; flex-shrink: 0; }
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-pct { font-size: 17px; font-weight: 700; }
+.ring-label { font-size: 10px; color: var(--muted); }
+
+.alert { display: flex; align-items: center; gap: 10px; border-radius: 16px; padding: 12px 14px; font-size: 12px; margin-bottom: 8px; }
+.alert-warn { background: #FBF3DC; border: 1px solid #F0E2B8; }
+.alert-danger { background: #FBEAE5; border: 1px solid #F0CCC0; }
+
+.row { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 11px 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.row-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.row-info { flex: 1; min-width: 0; }
+.row-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-sub { font-size: 11px; color: var(--muted); }
+.row-amount { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.row-del { color: var(--muted); padding: 4px; font-size: 15px; }
+
+.empty { border: 1.5px dashed var(--border); border-radius: 18px; padding: 26px 16px; text-align: center; margin-bottom: 16px; }
+.empty-icon { font-size: 24px; margin-bottom: 6px; }
+.empty-text { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.btn-pill { background: var(--primary); color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+
+.fab-round { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.link-add { color: var(--primary); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+
+.month-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.month-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+.month-net { font-size: 12px; font-weight: 600; }
+
+.budget-row { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+.budget-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.budget-icon { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.budget-name { flex: 1; font-size: 14px; font-weight: 600; }
+.budget-input-wrap { display: flex; align-items: center; gap: 4px; }
+.budget-input { width: 62px; border: 1px solid var(--border); border-radius: 8px; padding: 5px 7px; font-size: 13px; font-weight: 600; text-align: left; }
+.progress-track { background: #ECE6DA; height: 8px; border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 999px; transition: width .4s; }
+.budget-foot { color: var(--muted); font-size: 11px; margin-top: 6px; }
+
+.goal-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 10px; }
+.goal-track { background: #ECE6DA; height: 10px; border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+.goal-fill { height: 100%; background: var(--gold); border-radius: 999px; transition: width .4s; }
+.goal-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; margin-bottom: 10px; }
+.goal-deadline { color: var(--muted); font-size: 11px; margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
+.btn-deposit { width: 100%; background: rgba(201,162,39,0.15); color: #8A6D14; border-radius: 12px; padding: 9px; font-size: 12px; font-weight: 600; }
+
+.chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 8px; }
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 170px; padding-top: 10px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+.bar-pair { display: flex; gap: 3px; align-items: flex-end; height: 140px; width: 100%; justify-content: center; }
+.bar { width: 11px; border-radius: 4px 4px 0 0; transition: height .4s; min-height: 2px; }
+.bar-income { background: var(--income); }
+.bar-expense { background: var(--expense); }
+.bar-label { font-size: 10px; color: var(--muted); margin-top: 6px; }
+.chart-legend { display: flex; gap: 14px; justify-content: center; margin-top: 10px; font-size: 11px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 4px; }
+.donut-wrap { display: flex; flex-direction: column; align-items: center; }
+.donut { width: 160px; height: 160px; border-radius: 50%; position: relative; }
+.donut-hole { position: absolute; inset: 22px; background: var(--card); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.donut-hole .v { font-size: 15px; font-weight: 700; }
+.donut-hole .l { font-size: 10px; color: var(--muted); }
+.donut-legend { width: 100%; margin-top: 14px; }
+.donut-legend-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; padding: 5px 2px; }
+.forecast-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 10px; }
+.forecast-item { text-align: center; }
+.forecast-item .l { color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+.forecast-item .v { font-size: 13px; font-weight: 700; }
+.net-big { font-size: 24px; font-weight: 800; margin: 6px 0; }
+
+.nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); z-index: 40; }
+.nav-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+.nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 0; color: var(--muted); font-size: 10px; }
+.nav-item .ic { font-size: 19px; }
+.nav-item.active { color: var(--primary); font-weight: 700; }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(20,30,30,0.45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.modal-sheet { background: var(--bg); width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 18px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.modal-title { font-weight: 700; font-size: 16px; }
+.modal-close { width: 30px; height: 30px; border-radius: 50%; background: #ECE6DA; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.field { margin-bottom: 16px; }
+.field-label { color: var(--muted); font-size: 12px; margin-bottom: 6px; display: block; }
+.field input[type=text], .field input[type=date], .field input[type=number] {
+  width: 100%; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 13px 14px; font-size: 14px;
+}
+.amount-wrap { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 13px 14px; display: flex; align-items: center; gap: 8px; }
+.amount-wrap input { border: none; background: transparent; flex: 1; font-size: 18px; font-weight: 700; }
+.amount-sign { color: var(--muted); font-weight: 700; font-size: 18px; }
+.type-toggle { display: grid; grid-template-columns: 1fr 1fr; background: #ECE6DA; border-radius: 16px; padding: 4px; margin-bottom: 16px; }
+.type-btn { border-radius: 12px; padding: 9px 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.type-btn.active-expense { background: #fff; color: var(--expense); }
+.type-btn.active-income { background: #fff; color: var(--income); }
+.cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cat-btn { border-radius: 16px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1.5px solid var(--border); background: #fff; }
+.cat-btn .ic { font-size: 18px; }
+.cat-btn .lb { font-size: 9.5px; line-height: 1.15; color: var(--muted); text-align: center; }
+.cat-btn.active { border-color: currentColor; }
+.btn-save { width: 100%; background: var(--primary); color: #fff; border-radius: 16px; padding: 14px 0; font-weight: 700; font-size: 14px; }
+.btn-save:disabled { opacity: .5; }
+.btn-save-gold { background: var(--gold); }
+
+.toast { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; z-index: 60; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div id="header"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<div class="nav" id="nav"></div>
+<div id="modal-root"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const EXPENSE_CATS = [
+  { key:'food', label:'מזון וסופר', icon:'🛒', color:'#D9694F' },
+  { key:'transport', label:'תחבורה', icon:'🚗', color:'#C97B3F' },
+  { key:'housing', label:'דיור', icon:'🏠', color:'#8C5E3C' },
+  { key:'bills', label:'חשבונות ושירותים', icon:'🧾', color:'#5B7B8C' },
+  { key:'health', label:'בריאות', icon:'💊', color:'#B5485B' },
+  { key:'leisure', label:'בילויים ופנאי', icon:'🎟️', color:'#9C6ADE' },
+  { key:'clothing', label:'ביגוד', icon:'👕', color:'#3F8C6E' },
+  { key:'education', label:'חינוך', icon:'🎓', color:'#3F6B8C' },
+  { key:'savings', label:'חיסכון והשקעות', icon:'🐷', color:'#C9A227' },
+  { key:'other_exp', label:'אחר', icon:'•••', color:'#8A8275' },
+];
+const INCOME_CATS = [
+  { key:'salary', label:'משכורת', icon:'💼', color:'#2E9E78' },
+  { key:'freelance', label:'פרילנס / עוסק', icon:'💻', color:'#2E9E9E' },
+  { key:'gift', label:'מתנות', icon:'🎁', color:'#C9A227' },
+  { key:'investment', label:'השקעות', icon:'📈', color:'#2E7E9E' },
+  { key:'other_inc', label:'אחר', icon:'•••', color:'#8A8275' },
+];
+const ALL_CATS = [...EXPENSE_CATS, ...INCOME_CATS];
+const MONTH_NAMES = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+
+function getCat(key){ return ALL_CATS.find(c=>c.key===key) || EXPENSE_CATS[EXPENSE_CATS.length-1]; }
+function formatILS(n){ const v=Math.round(n||0); const sign=v<0?'-':''; return sign+'₪'+Math.abs(v).toLocaleString('he-IL'); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function monthKey(d){ return (d||todayStr()).slice(0,7); }
+function monthLabel(k){ const [y,m]=k.split('-').map(Number); return MONTH_NAMES[m-1]+' '+y; }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
+
+const state = { transactions: [], budgets: {}, goals: [], tab: 'dashboard' };
+let txDraft = { type: 'expense', category: EXPENSE_CATS[0].key };
+
+function load(){
+  try { state.transactions = JSON.parse(localStorage.getItem('budgetapp_transactions') || '[]'); } catch(e){ state.transactions = []; }
+  try { state.budgets = JSON.parse(localStorage.getItem('budgetapp_budgets') || '{}'); } catch(e){ state.budgets = {}; }
+  try { state.goals = JSON.parse(localStorage.getItem('budgetapp_goals') || '[]'); } catch(e){ state.goals = []; }
+}
+function saveTx(){ localStorage.setItem('budgetapp_transactions', JSON.stringify(state.transactions)); }
+function saveBudgets(){ localStorage.setItem('budgetapp_budgets', JSON.stringify(state.budgets)); }
+function saveGoals(){ localStorage.setItem('budgetapp_goals', JSON.stringify(state.goals)); }
+
+function computeTotals(){
+  const thisMonth = monthKey(todayStr());
+  let income=0, expense=0, incomeMonth=0, expenseMonth=0;
+  const byCategoryMonth = {};
+  state.transactions.forEach(t=>{
+    if(t.type==='income') income+=t.amount; else expense+=t.amount;
+    if(monthKey(t.date)===thisMonth){
+      if(t.type==='income') incomeMonth+=t.amount;
+      else { expenseMonth+=t.amount; byCategoryMonth[t.category]=(byCategoryMonth[t.category]||0)+t.amount; }
+    }
+  });
+  return { balance: income-expense, income, expense, incomeMonth, expenseMonth, byCategoryMonth, thisMonth };
+}
+function totalBudget(){ return Object.values(state.budgets).reduce((a,b)=>a+(Number(b)||0),0); }
+function monthlyHistory(){
+  const map = {};
+  state.transactions.forEach(t=>{
+    const mk = monthKey(t.date);
+    if(!map[mk]) map[mk] = { month: mk, income:0, expense:0 };
+    if(t.type==='income') map[mk].income+=t.amount; else map[mk].expense+=t.amount;
+  });
+  return Object.values(map).sort((a,b)=>a.month.localeCompare(b.month)).slice(-6);
+}
+
+function renderHeader(){
+  const t = computeTotals();
+  document.getElementById('header').innerHTML = `
+    <div class="header">
+      <div class="eyebrow">ניהול תקציב אישי</div>
+      <div class="header-top">
+        <div>
+          <div class="greet-small">שלום מושיקו 👋</div>
+          <div class="greet-big">היתרה הכוללת שלך</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="wallet-icon" data-action="open-backup" style="font-size:15px" title="גיבוי ושחזור">⚙️</button>
+          <div class="wallet-icon">👛</div>
+        </div>
+      </div>
+      <div class="balance">${formatILS(t.balance)}</div>
+      <div class="header-stats">
+        <div class="stat-income">↑ ${formatILS(t.incomeMonth)}</div>
+        <div class="stat-expense">↓ ${formatILS(t.expenseMonth)}</div>
+        <div class="stat-label">החודש</div>
+      </div>
+    </div>`;
+}
+
+function renderNav(){
+  const items = [
+    {key:'dashboard', label:'בית', icon:'🏠'},
+    {key:'transactions', label:'תנועות', icon:'📋'},
+    {key:'budget', label:'תקציב', icon:'🥧'},
+    {key:'goals', label:'יעדים', icon:'🎯'},
+    {key:'trends', label:'מגמות', icon:'📈'},
+  ];
+  document.getElementById('nav').innerHTML = `
+    <div class="nav-inner">
+      ${items.map(it=>`
+        <button class="nav-item ${state.tab===it.key?'active':''}" data-tab="${it.key}">
+          <span class="ic">${it.icon}</span><span>${it.label}</span>
+        </button>`).join('')}
+    </div>`;
+}
+
+function txRowHtml(t, withDelete){
+  const cat = getCat(t.category);
+  const isIncome = t.type === 'income';
+  return `
+    <div class="row">
+      <div class="row-icon" style="background:${cat.color}20;color:${cat.color}">${cat.icon}</div>
+      <div class="row-info">
+        <div class="row-title">${escapeHtml(t.note) || cat.label}</div>
+        <div class="row-sub">${cat.label} · ${t.date}</div>
+      </div>
+      <div class="row-amount" style="color:${isIncome?'var(--income)':'var(--expense)'}">${isIncome?'+':'-'}${formatILS(t.amount)}</div>
+      ${withDelete ? `<button class="row-del" data-action="delete-tx" data-id="${t.id}">🗑️</button>` : ''}
+    </div>`;
+}
+
+function emptyHtml(text, addAction, icon){
+  return `
+    <div class="empty">
+      <div class="empty-icon">${icon || '✨'}</div>
+      <div class="empty-text">${text}</div>
+      ${addAction ? `<button class="btn-pill" data-action="${addAction}">הוסף עכשיו</button>` : ''}
+    </div>`;
+}
+
+function renderDashboard(){
+  const t = computeTotals();
+  const tb = totalBudget();
+  const spentPct = tb > 0 ? (t.expenseMonth / tb) * 100 : 0;
+  const ringColor = tb === 0 ? 'var(--muted)' : (spentPct > 100 ? 'var(--expense)' : spentPct > 80 ? 'var(--gold)' : 'var(--income)');
+  const clamped = Math.max(0, Math.min(spentPct, 100));
+  const r = 50, c = 2 * Math.PI * r, offset = c - (clamped/100)*c;
+
+  const overBudget = EXPENSE_CATS
+    .map(c=>({...c, spent: t.byCategoryMonth[c.key]||0, budget: Number(state.budgets[c.key])||0}))
+    .filter(c=>c.budget>0)
+    .map(c=>({...c, pct: (c.spent/c.budget)*100}))
+    .filter(c=>c.pct>=70)
+    .sort((a,b)=>b.pct-a.pct)
+    .slice(0,3);
+
+  const recent = [...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+
+  let html = `
+    <div class="card hero-card">
+      <div class="ring-wrap">
+        <svg width="124" height="124" style="transform:rotate(-90deg)">
+          <circle cx="62" cy="62" r="${r}" stroke="#ECE6DA" stroke-width="12" fill="none"/>
+          <circle cx="62" cy="62" r="${r}" stroke="${ringColor}" stroke-width="12" fill="none"
+            stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round" style="transition:stroke-dashoffset .6s ease"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct">${Math.round(spentPct)}%</div>
+          <div class="ring-label">מהתקציב</div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="muted" style="font-size:12px;margin-bottom:4px">תקציב חודשי</div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:4px">${formatILS(t.expenseMonth)} <span class="muted" style="font-weight:400">/ ${formatILS(tb)}</span></div>
+        ${tb===0
+          ? `<div class="muted" style="font-size:12px">עדיין לא הגדרת תקציב חודשי. עבור ל"תקציב" כדי להתחיל.</div>`
+          : `<div class="muted" style="font-size:12px">${tb-t.expenseMonth>=0 ? `נשאר ${formatILS(tb-t.expenseMonth)} לסוף החודש` : `חרגת ב-${formatILS(t.expenseMonth-tb)} מהתקציב`}</div>`}
+      </div>
+    </div>`;
+
+  if(overBudget.length){
+    html += overBudget.map(c=>`
+      <div class="alert ${c.pct>=100?'alert-danger':'alert-warn'}">
+        <span>${c.pct>=100?'⚠️':'🔶'}</span>
+        <div><b>${c.label}</b> ${c.pct>=100?'חרגת מהתקציב':`כבר ניצלת ${Math.round(c.pct)}% מהתקציב`}</div>
+      </div>`).join('');
+  }
+
+  html += `
+    <div class="flex-between mb-2">
+      <div class="section-title" style="margin-bottom:0">תנועות אחרונות</div>
+      <button class="link-add" data-action="open-tx">+ הוסף</button>
+    </div>`;
+
+  html += recent.length===0
+    ? emptyHtml('עדיין אין תנועות. הוסף את ההוצאה או ההכנסה הראשונה שלך.', 'open-tx')
+    : recent.map(t=>txRowHtml(t,false)).join('');
+
+  document.getElementById('content').innerHTML = html;
+}
+
+function renderTransactions(){
+  const map = {};
+  state.transactions.forEach(t=>{ const mk=monthKey(t.date); (map[mk]=map[mk]||[]).push(t); });
+  Object.values(map).forEach(arr=>arr.sort((a,b)=>b.date.localeCompare(a.date)));
+  const grouped = Object.entries(map).sort((a,b)=>b[0].localeCompare(a[0]));
+
+  let html = `
+    <div class="flex-between mb-3" style="padding-top:4px">
+      <div class="section-title" style="margin-bottom:0">כל התנועות</div>
+      <button class="fab-round" data-action="open-tx">+</button>
+    </div>`;
+
+  if(grouped.length===0){
+    html += emptyHtml('עדיין אין תנועות רשומות.', 'open-tx');
+  } else {
+    grouped.forEach(([mk, txs])=>{
+      const net = txs.reduce((s,t)=>s+(t.type==='income'?t.amount:-t.amount),0);
+      html += `
+        <div style="margin-bottom:20px">
+          <div class="month-header">
+            <div class="month-label">${monthLabel(mk)}</div>
+            <div class="month-net" style="color:${net>=0?'var(--income)':'var(--expense)'}">${net>=0?'+':''}${formatILS(net)}</div>
+          </div>
+          ${txs.map(t=>txRowHtml(t,true)).join('')}
+        </div>`;
+    });
+  }
+  document.getElementById('content').innerHTML = html;
+}
+
+function renderBudget(){
+  const t = computeTotals();
+  const tb = totalBudget();
+  let html = `
+    <div style="padding-top:4px">
+      <div class="section-title">תקציב חודשי</div>
+      <div class="section-sub">קבע סכום חודשי לכל קטגוריה ועקוב אחרי הביצוע בזמן אמת.</div>
+      <div class="card flex-between mb-4" style="padding:14px">
+        <div><div class="muted" style="font-size:12px">סה"כ הוצאת החודש</div><div style="font-weight:700">${formatILS(t.expenseMonth)}</div></div>
+        <div><div class="muted" style="font-size:12px">סה"כ תקציב</div><div style="font-weight:700">${formatILS(tb)}</div></div>
+      </div>`;
+
+  html += EXPENSE_CATS.map(c=>{
+    const spent = t.byCategoryMonth[c.key]||0;
+    const budgetVal = state.budgets[c.key]!=null ? state.budgets[c.key] : '';
+    const budgetNum = Number(budgetVal)||0;
+    const pct = budgetNum>0 ? Math.min((spent/budgetNum)*100,100) : 0;
+    const barColor = pct>=100 ? 'var(--expense)' : pct>=80 ? 'var(--gold)' : c.color;
+    return `
+      <div class="budget-row">
+        <div class="budget-top">
+          <div class="budget-icon" style="background:${c.color}20;color:${c.color}">${c.icon}</div>
+          <div class="budget-name">${c.label}</div>
+          <div class="budget-input-wrap">
+            <span class="muted" style="font-size:12px">₪</span>
+            <input class="budget-input" type="number" inputmode="decimal" value="${budgetVal}" data-budget-key="${c.key}" placeholder="0">
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${barColor}"></div></div>
+        <div class="budget-foot">${formatILS(spent)} מתוך ${budgetNum>0?formatILS(budgetNum):'—'}</div>
+      </div>`;
+  }).join('');
+
+  html += `</div>`;
+  document.getElementById('content').innerHTML = html;
+
+  document.querySelectorAll('[data-budget-key]').forEach(inp=>{
+    inp.addEventListener('blur', ()=>{
+      const key = inp.dataset.budgetKey;
+      const raw = inp.value;
+      const num = parseFloat(raw);
+      if(!raw || isNaN(num) || num<=0) delete state.budgets[key];
+      else state.budgets[key] = num;
+      saveBudgets();
+      renderBudget();
+    });
+    inp.addEventListener('keydown', e=>{ if(e.key==='Enter') inp.blur(); });
+  });
+}
+
+function renderGoals(){
+  let html = `
+    <div class="flex-between mb-3" style="padding-top:4px">
+      <div>
+        <div class="section-title" style="margin-bottom:0">יעדי חיסכון</div>
+        <div class="muted" style="font-size:12px">הגדר יעד וצפה בהתקדמות שלך</div>
+      </div>
+      <button class="fab-round" data-action="open-goal">+</button>
+    </div>`;
+
+  if(state.goals.length===0){
+    html += emptyHtml('עדיין לא הגדרת יעדי חיסכון. למשל: קרן חיסכון, חופשה, רכב.', 'open-goal', '🎯');
+  } else {
+    html += state.goals.map(g=>{
+      const pct = g.target>0 ? Math.min((g.current/g.target)*100,100) : 0;
+      const daysLeft = g.deadline ? Math.ceil((new Date(g.deadline)-new Date())/86400000) : null;
+      return `
+        <div class="goal-card">
+          <div class="flex-between mb-2">
+            <div style="font-weight:600;font-size:14px">${escapeHtml(g.name)}</div>
+            <button class="row-del" data-action="delete-goal" data-id="${g.id}">🗑️</button>
+          </div>
+          <div class="goal-track"><div class="goal-fill" style="width:${pct}%"></div></div>
+          <div class="goal-meta">
+            <span class="muted">${formatILS(g.current)} מתוך ${formatILS(g.target)}</span>
+            <span style="color:var(--gold);font-weight:700">${Math.round(pct)}%</span>
+          </div>
+          ${daysLeft!==null ? `<div class="goal-deadline">📅 ${daysLeft>=0?`נשארו ${daysLeft} ימים ליעד`:'תאריך היעד עבר'}</div>` : ''}
+          <button class="btn-deposit" data-action="open-deposit" data-id="${g.id}">+ הוסף לחיסכון</button>
+        </div>`;
+    }).join('');
+  }
+  document.getElementById('content').innerHTML = html;
+}
+
+function renderTrends(){
+  const t = computeTotals();
+  const history = monthlyHistory();
+  const pieData = EXPENSE_CATS.map(c=>({name:c.label, value:t.byCategoryMonth[c.key]||0, color:c.color})).filter(d=>d.value>0);
+  const monthsWithData = history.slice(-3);
+  const avgExpense = monthsWithData.length ? monthsWithData.reduce((s,m)=>s+m.expense,0)/monthsWithData.length : 0;
+  const avgIncome = monthsWithData.length ? monthsWithData.reduce((s,m)=>s+m.income,0)/monthsWithData.length : 0;
+  const avgNet = avgIncome - avgExpense;
+
+  let html = `<div style="padding-top:4px">`;
+
+  html += `<div class="section-title">הכנסות מול הוצאות</div>`;
+  if(history.length===0){
+    html += emptyHtml('אין עדיין מספיק נתונים להצגת מגמות. הוסף תנועות כדי לראות גרפים.', null, '📈');
+  } else {
+    const max = Math.max(1, ...history.flatMap(m=>[m.income, m.expense]));
+    html += `
+      <div class="chart-card">
+        <div class="bar-chart">
+          ${history.map(m=>`
+            <div class="bar-col">
+              <div class="bar-pair">
+                <div class="bar bar-income" style="height:${Math.round((m.income/max)*100)}%"></div>
+                <div class="bar bar-expense" style="height:${Math.round((m.expense/max)*100)}%"></div>
+              </div>
+              <div class="bar-label">${monthLabel(m.month).split(' ')[0]}</div>
+            </div>`).join('')}
+        </div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:var(--income)"></span>הכנסות</span>
+          <span><span class="legend-dot" style="background:var(--expense)"></span>הוצאות</span>
+        </div>
+      </div>`;
+  }
+
+  html += `<div class="section-title" style="margin-top:18px">פילוח הוצאות החודש</div>`;
+  if(pieData.length===0){
+    html += emptyHtml('אין הוצאות מסווגות החודש עדיין.', null, '🥧');
+  } else {
+    const total = pieData.reduce((s,d)=>s+d.value,0);
+    let acc = 0;
+    const stops = pieData.map(d=>{ const start=acc; const pct=total>0?(d.value/total)*100:0; acc+=pct; return `${d.color} ${start}% ${acc}%`; }).join(', ');
+    html += `
+      <div class="chart-card donut-wrap">
+        <div class="donut" style="background:conic-gradient(${stops})">
+          <div class="donut-hole"><div class="v">${formatILS(total)}</div><div class="l">החודש</div></div>
+        </div>
+        <div class="donut-legend">
+          ${pieData.map(d=>`
+            <div class="donut-legend-row">
+              <span><span class="legend-dot" style="background:${d.color}"></span>${d.name}</span>
+              <span style="font-weight:600">${formatILS(d.value)}</span>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  html += `<div class="section-title" style="margin-top:18px">✨ תחזית קדימה</div>`;
+  if(monthsWithData.length===0){
+    html += emptyHtml('לאחר שיהיו לך נתונים מחודש אחד לפחות, אציג כאן תחזית להמשך.', null, '✨');
+  } else {
+    html += `
+      <div class="chart-card">
+        <div class="muted" style="font-size:12px">בהתבסס על ${monthsWithData.length} החודשים האחרונים, החיסכון החודשי הממוצע שלך הוא:</div>
+        <div class="net-big" style="color:${avgNet>=0?'var(--income)':'var(--expense)'}">${avgNet>=0?'+':''}${formatILS(avgNet)} <span class="muted" style="font-size:12px;font-weight:500">/ חודש</span></div>
+        <div class="forecast-grid">
+          ${[1,3,6].map(m=>`
+            <div class="forecast-item">
+              <div class="l">בעוד ${m} חוד'</div>
+              <div class="v">${formatILS(t.balance + avgNet*m)}</div>
+            </div>`).join('')}
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:10px">* ההערכה מבוססת על ממוצע ההכנסות וההוצאות בפועל ועלולה להשתנות.</div>
+      </div>`;
+  }
+
+  html += `</div>`;
+  document.getElementById('content').innerHTML = html;
+}
+
+function render(){
+  renderHeader();
+  renderNav();
+  if(state.tab==='dashboard') renderDashboard();
+  else if(state.tab==='transactions') renderTransactions();
+  else if(state.tab==='budget') renderBudget();
+  else if(state.tab==='goals') renderGoals();
+  else if(state.tab==='trends') renderTrends();
+}
+
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2000);
+}
+
+function closeModal(){ document.getElementById('modal-root').innerHTML = ''; }
+
+function openTxModal(){
+  txDraft = { type:'expense', category: EXPENSE_CATS[0].key };
+  renderTxModal();
+}
+function renderTxModal(){
+  const cats = txDraft.type==='expense' ? EXPENSE_CATS : INCOME_CATS;
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-overlay" data-action="overlay">
+      <div class="modal-sheet" data-stop="1">
+        <div class="modal-head">
+          <div class="modal-title">תנועה חדשה</div>
+          <button class="modal-close" data-action="close-modal">✕</button>
+        </div>
+        <div class="type-toggle">
+          <button class="type-btn ${txDraft.type==='expense'?'active-expense':''}" data-action="tx-type" data-type="expense">הוצאה</button>
+          <button class="type-btn ${txDraft.type==='income'?'active-income':''}" data-action="tx-type" data-type="income">הכנסה</button>
+        </div>
+        <div class="field">
+          <label class="field-label">סכום</label>
+          <div class="amount-wrap">
+            <span class="amount-sign">₪</span>
+            <input type="number" inputmode="decimal" id="tx-amount" placeholder="0" autofocus>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">קטגוריה</label>
+          <div class="cat-grid" id="tx-cat-grid">
+            ${cats.map(c=>`
+              <button class="cat-btn ${txDraft.category===c.key?'active':''}" data-action="tx-cat" data-cat="${c.key}" style="color:${txDraft.category===c.key?c.color:'var(--muted)'};${txDraft.category===c.key?`border-color:${c.color};background:${c.color}15`:''}">
+                <span class="ic">${c.icon}</span><span class="lb">${c.label}</span>
+              </button>`).join('')}
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">הערה (אופציונלי)</label>
+          <input type="text" id="tx-note" placeholder="לדוגמה: קניות בסופר">
+        </div>
+        <div class="field">
+          <label class="field-label">תאריך</label>
+          <input type="date" id="tx-date" value="${todayStr()}">
+        </div>
+        <button class="btn-save" id="tx-save">שמור תנועה</button>
+      </div>
+    </div>`;
+  document.getElementById('tx-amount').focus();
+}
+
+function openGoalModal(){
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-overlay" data-action="overlay">
+      <div class="modal-sheet" data-stop="1">
+        <div class="modal-head">
+          <div class="modal-title">יעד חיסכון חדש</div>
+          <button class="modal-close" data-action="close-modal">✕</button>
+        </div>
+        <div class="field">
+          <label class="field-label">שם היעד</label>
+          <input type="text" id="goal-name" placeholder="לדוגמה: חופשה ביוון" autofocus>
+        </div>
+        <div class="field">
+          <label class="field-label">סכום מטרה</label>
+          <div class="amount-wrap"><span class="amount-sign">₪</span><input type="number" inputmode="decimal" id="goal-target" placeholder="0"></div>
+        </div>
+        <div class="field">
+          <label class="field-label">תאריך יעד (אופציונלי)</label>
+          <input type="date" id="goal-deadline">
+        </div>
+        <button class="btn-save" id="goal-save">צור יעד</button>
+      </div>
+    </div>`;
+}
+
+function openDepositModal(goalId){
+  const goal = state.goals.find(g=>g.id===goalId);
+  if(!goal) return;
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-overlay" data-action="overlay">
+      <div class="modal-sheet" data-stop="1">
+        <div class="modal-head">
+          <div class="modal-title">הוספה ל${escapeHtml(goal.name)}</div>
+          <button class="modal-close" data-action="close-modal">✕</button>
+        </div>
+        <div class="field">
+          <label class="field-label">סכום להוספה</label>
+          <div class="amount-wrap"><span class="amount-sign">₪</span><input type="number" inputmode="decimal" id="deposit-amount" placeholder="0" autofocus></div>
+        </div>
+        <button class="btn-save btn-save-gold" id="deposit-save" data-id="${goalId}">הוסף לחיסכון</button>
+      </div>
+    </div>`;
+}
+
+function openBackupModal(){
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-overlay" data-action="overlay">
+      <div class="modal-sheet" data-stop="1">
+        <div class="modal-head">
+          <div class="modal-title">גיבוי ושחזור</div>
+          <button class="modal-close" data-action="close-modal">✕</button>
+        </div>
+        <div class="muted" style="font-size:12px;margin-bottom:18px;line-height:1.6">
+          לפני שמעלים גרסה מעודכנת של האפליקציה, מומלץ לייצא גיבוי. אחרי ההחלפה אפשר לייבא אותו בחזרה ולקבל את כל הנתונים כמו שהיו.
+        </div>
+        <button class="btn-save mb-3" data-action="export-backup">⬇️ ייצוא גיבוי לקובץ</button>
+        <label style="display:block;text-align:center;background:#fff;color:var(--primary);border:1.5px solid var(--primary);border-radius:16px;padding:14px 0;font-weight:700;font-size:14px">
+          ⬆️ ייבוא גיבוי מקובץ
+          <input type="file" accept="application/json" id="import-file-input" style="display:none">
+        </label>
+      </div>
+    </div>`;
+  document.getElementById('import-file-input').addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if(file) handleImportFile(file);
+  });
+}
+
+function exportBackup(){
+  const data = { transactions: state.transactions, budgets: state.budgets, goals: state.goals, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `budget-backup-${todayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('הגיבוי הורד בהצלחה');
+}
+
+function handleImportFile(file){
+  const reader = new FileReader();
+  reader.onload = (e)=>{
+    try {
+      const data = JSON.parse(e.target.result);
+      if(!data || !Array.isArray(data.transactions)){ showToast('קובץ לא תקין'); return; }
+      if(!confirm('פעולה זו תחליף את כל הנתונים הקיימים באפליקציה בנתונים מהקובץ. להמשיך?')) return;
+      state.transactions = data.transactions || [];
+      state.budgets = data.budgets || {};
+      state.goals = data.goals || [];
+      saveTx(); saveBudgets(); saveGoals();
+      closeModal();
+      render();
+      showToast('הנתונים יובאו בהצלחה');
+    } catch(err){ showToast('שגיאה בקריאת הקובץ'); }
+  };
+  reader.readAsText(file);
+}
+
+document.addEventListener('click', (e)=>{
+  const navBtn = e.target.closest('[data-tab]');
+  if(navBtn){ state.tab = navBtn.dataset.tab; render(); return; }
+
+  const actionEl = e.target.closest('[data-action]');
+  if(!actionEl) return;
+  const action = actionEl.dataset.action;
+
+  if(action==='overlay'){ if(!e.target.closest('[data-stop]')) closeModal(); return; }
+  if(action==='close-modal'){ closeModal(); return; }
+  if(action==='open-tx'){ openTxModal(); return; }
+  if(action==='open-goal'){ openGoalModal(); return; }
+  if(action==='open-backup'){ openBackupModal(); return; }
+  if(action==='export-backup'){ exportBackup(); return; }
+  if(action==='open-deposit'){ openDepositModal(actionEl.dataset.id); return; }
+
+  if(action==='delete-tx'){
+    state.transactions = state.transactions.filter(t=>t.id!==actionEl.dataset.id);
+    saveTx(); render(); return;
+  }
+  if(action==='delete-goal'){
+    state.goals = state.goals.filter(g=>g.id!==actionEl.dataset.id);
+    saveGoals(); render(); return;
+  }
+
+  if(action==='tx-type'){
+    txDraft.type = actionEl.dataset.type;
+    txDraft.category = (txDraft.type==='expense'?EXPENSE_CATS:INCOME_CATS)[0].key;
+    renderTxModal();
+    return;
+  }
+  if(action==='tx-cat'){
+    txDraft.category = actionEl.dataset.cat;
+    document.querySelectorAll('#tx-cat-grid .cat-btn').forEach(b=>{
+      const key = b.dataset.cat;
+      const cat = getCat(key);
+      const active = key===txDraft.category;
+      b.classList.toggle('active', active);
+      b.style.color = active ? cat.color : 'var(--muted)';
+      b.style.borderColor = active ? cat.color : 'var(--border)';
+      b.style.background = active ? cat.color+'15' : '#fff';
+    });
+    return;
+  }
+
+  if(actionEl.id==='tx-save'){
+    const amount = parseFloat(document.getElementById('tx-amount').value);
+    if(!amount || amount<=0) return;
+    const note = document.getElementById('tx-note').value.trim();
+    const date = document.getElementById('tx-date').value || todayStr();
+    state.transactions.unshift({ id: uid(), type: txDraft.type, amount, category: txDraft.category, note, date });
+    saveTx(); closeModal(); render();
+    showToast(txDraft.type==='expense' ? 'ההוצאה נוספה' : 'ההכנסה נוספה');
+    return;
+  }
+  if(actionEl.id==='goal-save'){
+    const name = document.getElementById('goal-name').value.trim();
+    const target = parseFloat(document.getElementById('goal-target').value);
+    const deadline = document.getElementById('goal-deadline').value || null;
+    if(!name || !target || target<=0) return;
+    state.goals.unshift({ id: uid(), name, target, deadline, current: 0 });
+    saveGoals(); closeModal(); render();
+    showToast('היעד נוצר בהצלחה');
+    return;
+  }
+  if(actionEl.id==='deposit-save'){
+    const amount = parseFloat(document.getElementById('deposit-amount').value);
+    if(!amount || amount<=0) return;
+    const id = actionEl.dataset.id;
+    state.goals = state.goals.map(g=> g.id===id ? {...g, current: g.current+amount} : g);
+    saveGoals(); closeModal(); render();
+    showToast('החיסכון עודכן');
+    return;
+  }
+});
+
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){
+    const active = document.activeElement;
+    if(active && active.id==='tx-amount') document.getElementById('tx-save')?.click();
+    if(active && active.id==='goal-target') document.getElementById('goal-save')?.click();
+    if(active && active.id==='deposit-amount') document.getElementById('deposit-save')?.click();
+  }
+});
+
+load();
+render();
+</script>
+</body>
+</html>
